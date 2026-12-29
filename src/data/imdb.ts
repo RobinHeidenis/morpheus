@@ -41,5 +41,5 @@ export async function fetchImdbTitle(id: string): Promise<ImdbTitle | null> {
 }
 
 export const getImdbTitle = createServerFn()
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(({ data }) => fetchImdbTitle(data.id));

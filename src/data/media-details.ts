@@ -12,7 +12,7 @@ export type Episode = { title: string; torrents: Torrent[] };
 export type Season = { title: string; episodes: Episode[] };
 
 export const getMediaDetails = createServerFn()
-  .inputValidator(mediaDetailsSchema)
+  .validator(mediaDetailsSchema)
   .handler(async ({ data: { id } }) => {
     const [imdbData, response] = await Promise.all([
       fetchImdbTitle(id),

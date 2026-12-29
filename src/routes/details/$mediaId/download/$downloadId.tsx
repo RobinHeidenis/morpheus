@@ -5,7 +5,6 @@ import {
   useVueTorrentUrl,
 } from "@/hooks/use-vuetorrent-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { zodValidator } from "@tanstack/zod-adapter";
 import {
   Captions,
   Copy,
@@ -86,12 +85,10 @@ const DETAIL_KEYS = ["Upload Date", "Downloads", "Seeds", "Peers", "Hash"];
 
 export const Route = createFileRoute("/details/$mediaId/download/$downloadId")({
   component: RouteComponent,
-  validateSearch: zodValidator(
-    z.object({
-      season: z.string().optional(),
-      episode: z.string().optional(),
-    }),
-  ),
+  validateSearch: z.object({
+    season: z.string().optional(),
+    episode: z.string().optional(),
+  }),
   loader: ({ params }) => getDownloadDetails({ data: params }),
 });
 

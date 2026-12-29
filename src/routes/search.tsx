@@ -4,7 +4,6 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createServerFn, useServerFn } from "@tanstack/react-start";
-import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 
 const KINDS = ["all", "movie", "show"] as const;
@@ -30,7 +29,7 @@ const searchRouteSearchSchema = z.object({
 
 export const Route = createFileRoute("/search")({
   component: RouteComponent,
-  validateSearch: zodValidator(searchRouteSearchSchema),
+  validateSearch: searchRouteSearchSchema,
 });
 
 type SuggestionResponse = {
@@ -49,7 +48,7 @@ const resizeImage = (url?: string) =>
   url?.replace(/\._V1_.*\.jpg$/, "._V1_QL75_UY375_.jpg");
 
 export const searchIMDB = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ query: z.string() }))
+  .validator(z.object({ query: z.string() }))
   .handler(async ({ data }) => {
     const query = data.query.trim().toLowerCase();
     if (!query) return [];

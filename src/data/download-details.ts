@@ -11,7 +11,7 @@ const downloadDetailsSchema = z.object({
 export type DownloadLink = { title: string; href: string; copyable?: true };
 
 export const getDownloadDetails = createServerFn()
-  .inputValidator(downloadDetailsSchema)
+  .validator(downloadDetailsSchema)
   .handler(async ({ data: { mediaId, downloadId } }) => {
     const [imdbData, response] = await Promise.all([
       fetchImdbTitle(mediaId),
