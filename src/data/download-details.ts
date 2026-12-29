@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as cheerio from "cheerio";
-import z from "zod";
+import { z } from "zod";
 import { fetchImdbTitle } from "./imdb";
 
 const downloadDetailsSchema = z.object({

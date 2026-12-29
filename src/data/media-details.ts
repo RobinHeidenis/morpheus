@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as cheerio from "cheerio";
-import z from "zod";
+import { z } from "zod";
 import { parseTorrent, type Torrent } from "@/lib/torrents";
 import { fetchImdbTitle, isMovieType } from "./imdb";
 

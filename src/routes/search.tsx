@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createServerFn, useServerFn } from "@tanstack/react-start";
 import { zodValidator } from "@tanstack/zod-adapter";
-import z from "zod";
+import { z } from "zod";
 
 const KINDS = ["all", "movie", "show"] as const;
 type Kind = (typeof KINDS)[number];

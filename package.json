@@ -2,15 +2,14 @@
   "name": "morpheus",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.26.1",
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "format": "biome format",
-    "lint": "biome lint",
-    "check": "biome check"
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "check": "oxlint && oxfmt --check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.6",
@@ -34,7 +33,6 @@
     "zod": "^4.1.11"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.4",
     "@catppuccin/tailwindcss": "^1.0.0",
     "@tanstack/devtools-vite": "^0.3.11",
     "@types/node": "^22.10.2",
@@ -43,9 +41,11 @@
     "@vitejs/plugin-react": "^5.0.4",
     "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^27.0.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
     "typescript": "^5.7.2",
     "vite": "^7.1.7",
     "web-vitals": "^5.1.0"
-  }
+  },
+  "packageManager": "pnpm@10.26.1"
 }
-

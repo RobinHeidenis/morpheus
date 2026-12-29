@@ -41,7 +41,7 @@ usable for me. (I do know that it's still in beta, and I am excited to see where
 
 Now I've migrated the project to use TanStack Start. I also hadn't used TanStack Start before, so it
 was quite fun to figure out how to do things like server functions in Start.
-It's actually been quite easy to migrate to Start and the devEx is amazing. 
+It's actually been quite easy to migrate to Start and the devEx is amazing.
 Really well done framework.
 
 ## Why?
@@ -82,4 +82,3 @@ The project uses the following technologies:
 #### Hosted On:
 
 [![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
-

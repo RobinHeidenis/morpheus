@@ -15,7 +15,7 @@ import {
   SquarePlus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import z from "zod";
+import { z } from "zod";
 
 const titleToIconMap: Record<string, React.ReactNode> = {
   "Open Magnet link": <Magnet />,

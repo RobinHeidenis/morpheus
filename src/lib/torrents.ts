@@ -146,5 +146,5 @@ export function applyTorrentFilters(
           (t.codec !== null && filters.codecs.includes(t.codec))) &&
         (!filters.hideDead || t.seeds > 0),
     )
-    .sort(comparators[filters.sort]);
+    .toSorted(comparators[filters.sort]);
 }
