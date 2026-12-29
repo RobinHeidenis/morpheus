@@ -4,10 +4,12 @@ type TorrentNode = NonNullable<Parameters<CheerioAPI>[0]>;
 
 export const QUALITIES = ["sd", "720p", "1080p", "4k"] as const;
 export const CODECS = ["x264", "x265"] as const;
+export const RANGES = ["sdr", "hdr", "dv"] as const;
 export const SORTS = ["size-desc", "size-asc", "seeds", "newest"] as const;
 
 export type Quality = (typeof QUALITIES)[number];
 export type Codec = (typeof CODECS)[number];
+export type Range = (typeof RANGES)[number];
 export type SortKey = (typeof SORTS)[number];
 
 export const QUALITY_LABELS: Record<Quality, string> = {
@@ -15,6 +17,12 @@ export const QUALITY_LABELS: Record<Quality, string> = {
   "720p": "720p",
   "1080p": "1080p",
   "4k": "4K",
+};
+
+export const RANGE_LABELS: Record<Range, string> = {
+  sdr: "SDR",
+  hdr: "HDR",
+  dv: "Dolby Vision",
 };
 
 export const SORT_LABELS: Record<SortKey, string> = {
@@ -34,11 +42,14 @@ export type Torrent = {
   seeds: number;
   quality: Quality | null;
   codec: Codec | null;
+  hdr: boolean;
+  dolbyVision: boolean;
 };
 
 export type TorrentFilters = {
   qualities: Quality[];
   codecs: Codec[];
+  ranges: Range[];
   sort: SortKey;
   hideDead: boolean;
 };
@@ -46,6 +57,7 @@ export type TorrentFilters = {
 export const DEFAULT_FILTERS: TorrentFilters = {
   qualities: [],
   codecs: [],
+  ranges: [],
   sort: "size-desc",
   hideDead: false,
 };
@@ -56,6 +68,9 @@ const QUALITY_CLASSES: Record<string, Quality> = {
   fullhd: "1080p",
   uhd: "4k",
 };
+
+const HDR_PATTERN = /\bHDR(10)?\+?\b/i;
+const DOLBY_VISION_PATTERN = /\b(DV|DoVi|Dolby[ .]?Vision)\b/i;
 
 const SIZE_UNITS: Record<string, number> = {
   B: 1,
@@ -103,6 +118,8 @@ export function parseTorrent($: CheerioAPI, node: TorrentNode): Torrent | null {
     : classes.includes("x264")
       ? "x264"
       : null;
+  const dolbyVision = DOLBY_VISION_PATTERN.test(title);
+  const hdr = classes.includes("hdr") || HDR_PATTERN.test(title) || dolbyVision;
 
   const sizeElement = element.find(".size").first().clone();
   sizeElement.children().remove();
@@ -123,8 +140,16 @@ export function parseTorrent($: CheerioAPI, node: TorrentNode): Torrent | null {
     seeds: Number.isNaN(seeds) ? 0 : seeds,
     quality,
     codec,
+    hdr,
+    dolbyVision,
   };
 }
+
+const matchesRange: Record<Range, (t: Torrent) => boolean> = {
+  sdr: (t) => !t.hdr,
+  hdr: (t) => t.hdr,
+  dv: (t) => t.dolbyVision,
+};
 
 const comparators: Record<SortKey, (a: Torrent, b: Torrent) => number> = {
   "size-desc": (a, b) => b.sizeBytes - a.sizeBytes,
@@ -144,7 +169,38 @@ export function applyTorrentFilters(
           (t.quality !== null && filters.qualities.includes(t.quality))) &&
         (filters.codecs.length === 0 ||
           (t.codec !== null && filters.codecs.includes(t.codec))) &&
+        (filters.ranges.length === 0 ||
+          filters.ranges.some((range) => matchesRange[range](t))) &&
         (!filters.hideDead || t.seeds > 0),
     )
     .toSorted(comparators[filters.sort]);
+}
+
+export type FilterOptions = {
+  qualities: Quality[];
+  codecs: Codec[];
+  ranges: Range[];
+  hasDead: boolean;
+};
+
+export function getFilterOptions(torrents: Torrent[]): FilterOptions {
+  return {
+    qualities: QUALITIES.filter((q) => torrents.some((t) => t.quality === q)),
+    codecs: CODECS.filter((c) => torrents.some((t) => t.codec === c)),
+    ranges: RANGES.filter((r) => torrents.some(matchesRange[r])),
+    hasDead: torrents.some((t) => t.seeds === 0),
+  };
+}
+
+export function narrowFilters(
+  filters: TorrentFilters,
+  options: FilterOptions,
+): TorrentFilters {
+  return {
+    ...filters,
+    qualities: filters.qualities.filter((q) => options.qualities.includes(q)),
+    codecs: filters.codecs.filter((c) => options.codecs.includes(c)),
+    ranges: filters.ranges.filter((r) => options.ranges.includes(r)),
+    hideDead: filters.hideDead && options.hasDead,
+  };
 }

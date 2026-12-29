@@ -5,6 +5,7 @@ import {
 } from "@/components/torrent-filters";
 import { TorrentList } from "@/components/torrent-list";
 import { getMediaDetails } from "@/data/media-details";
+import { getFilterOptions, narrowFilters } from "@/lib/torrents";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/details/$mediaId/")({
@@ -15,7 +16,15 @@ export const Route = createFileRoute("/details/$mediaId/")({
 function RouteComponent() {
   const details = Route.useLoaderData();
   const { mediaId } = Route.useParams();
-  const [filters, setFilters] = useTorrentFilters();
+  const [savedFilters, setFilters] = useTorrentFilters();
+  const allTorrents =
+    details.type === "movie"
+      ? details.downloads
+      : details.seasons.flatMap((season) =>
+          season.episodes.flatMap((episode) => episode.torrents),
+        );
+  const filterOptions = getFilterOptions(allTorrents);
+  const filters = narrowFilters(savedFilters, filterOptions);
   const title = details.imdbData?.title ?? "Details";
   const years = details.imdbData?.yearRange;
 
@@ -30,7 +39,11 @@ function RouteComponent() {
         )}
       </h1>
       <p className="mb-8 mt-4 text-center text-2xl">Downloads for {title}</p>
-      <TorrentFilterBar filters={filters} onChange={setFilters} />
+      <TorrentFilterBar
+        filters={savedFilters}
+        options={filterOptions}
+        onChange={setFilters}
+      />
       {details.type === "movie" ? (
         <div className="flex w-full flex-col items-start rounded-lg border border-ctp-mauve p-3">
           <TorrentList

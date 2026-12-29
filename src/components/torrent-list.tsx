@@ -53,6 +53,11 @@ export const TorrentList = ({
                 {QUALITY_LABELS[torrent.quality]}
               </span>
             )}
+            {torrent.hdr && (
+              <span className="rounded border border-ctp-mauve px-1.5 text-xs text-ctp-mauve">
+                {torrent.dolbyVision ? "DV" : "HDR"}
+              </span>
+            )}
             {torrent.codec && (
               <span className="rounded border border-ctp-surface1 px-1.5 text-xs text-ctp-subtext0">
                 {torrent.codec}

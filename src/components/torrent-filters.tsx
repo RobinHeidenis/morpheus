@@ -1,9 +1,9 @@
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import {
-  CODECS,
   DEFAULT_FILTERS,
-  QUALITIES,
+  type FilterOptions,
   QUALITY_LABELS,
+  RANGE_LABELS,
   SORT_LABELS,
   SORTS,
   type TorrentFilters,
@@ -63,42 +63,64 @@ const Group = ({ label, children }: { label: string; children: ReactNode }) => (
 
 export const TorrentFilterBar = ({
   filters,
+  options,
   onChange,
 }: {
   filters: TorrentFilters;
+  options: FilterOptions;
   onChange: (filters: TorrentFilters) => void;
 }) => (
   <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg bg-ctp-mantle p-3">
-    <Group label="Quality">
-      {QUALITIES.map((quality) => (
-        <Chip
-          key={quality}
-          active={filters.qualities.includes(quality)}
-          onClick={() =>
-            onChange({
-              ...filters,
-              qualities: toggle(filters.qualities, quality),
-            })
-          }
-        >
-          {QUALITY_LABELS[quality]}
-        </Chip>
-      ))}
-    </Group>
-    <Group label="Codec">
-      {CODECS.map((codec) => (
-        <Chip
-          key={codec}
-          color="mauve"
-          active={filters.codecs.includes(codec)}
-          onClick={() =>
-            onChange({ ...filters, codecs: toggle(filters.codecs, codec) })
-          }
-        >
-          {codec}
-        </Chip>
-      ))}
-    </Group>
+    {options.qualities.length > 1 && (
+      <Group label="Quality">
+        {options.qualities.map((quality) => (
+          <Chip
+            key={quality}
+            active={filters.qualities.includes(quality)}
+            onClick={() =>
+              onChange({
+                ...filters,
+                qualities: toggle(filters.qualities, quality),
+              })
+            }
+          >
+            {QUALITY_LABELS[quality]}
+          </Chip>
+        ))}
+      </Group>
+    )}
+    {options.codecs.length > 1 && (
+      <Group label="Codec">
+        {options.codecs.map((codec) => (
+          <Chip
+            key={codec}
+            color="mauve"
+            active={filters.codecs.includes(codec)}
+            onClick={() =>
+              onChange({ ...filters, codecs: toggle(filters.codecs, codec) })
+            }
+          >
+            {codec}
+          </Chip>
+        ))}
+      </Group>
+    )}
+    {options.ranges.length > 1 && (
+      <Group label="Range">
+        {options.ranges.map((range) => (
+          <Chip
+            key={range}
+            color="mauve"
+            active={filters.ranges.includes(range)}
+            onClick={() =>
+              onChange({ ...filters, ranges: toggle(filters.ranges, range) })
+            }
+          >
+            {RANGE_LABELS[range]}
+          </Chip>
+        ))}
+      </Group>
+    )}
     <Group label="Sort">
       {SORTS.map((sort) => (
         <Chip
@@ -110,12 +132,14 @@ export const TorrentFilterBar = ({
         </Chip>
       ))}
     </Group>
-    <Chip
-      color="green"
-      active={filters.hideDead}
-      onClick={() => onChange({ ...filters, hideDead: !filters.hideDead })}
-    >
-      Hide 0 seeds
-    </Chip>
+    {options.hasDead && (
+      <Chip
+        color="green"
+        active={filters.hideDead}
+        onClick={() => onChange({ ...filters, hideDead: !filters.hideDead })}
+      >
+        Hide 0 seeds
+      </Chip>
+    )}
   </div>
 );
