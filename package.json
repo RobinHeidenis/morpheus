@@ -47,5 +47,20 @@
     "vite": "^7.1.7",
     "web-vitals": "^5.1.0"
   },
-  "packageManager": "pnpm@10.26.1"
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.31.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=26.15.1",
+    "pnpm": ">=12.31.0"
+  }
 }
