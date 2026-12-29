@@ -27,7 +27,7 @@ const titleToIconMap: Record<string, React.ReactNode> = {
 const buttonBase =
   "flex w-full cursor-pointer flex-row items-center justify-center gap-3 rounded-3xl border border-ctp-green p-2 px-10 text-center md:w-96";
 const buttonClass = `${buttonBase} text-ctp-text`;
-const primaryButtonClass = `${buttonBase} bg-ctp-green font-semibold text-ctp-base hover:bg-ctp-teal`;
+const primaryButtonClass = `${buttonBase} bg-ctp-green font-semibold text-ctp-base transition-opacity hover:opacity-90`;
 
 const DownloadButton = ({
   title,
