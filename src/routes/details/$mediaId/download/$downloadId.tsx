@@ -24,8 +24,10 @@ const titleToIconMap: Record<string, React.ReactNode> = {
   Subtitles: <Captions />,
 };
 
-const buttonClass =
-  "flex w-full cursor-pointer flex-row items-center justify-center gap-3 rounded-3xl border border-ctp-green p-2 px-10 text-center text-ctp-text md:w-96";
+const buttonBase =
+  "flex w-full cursor-pointer flex-row items-center justify-center gap-3 rounded-3xl border border-ctp-green p-2 px-10 text-center md:w-96";
+const buttonClass = `${buttonBase} text-ctp-text`;
+const primaryButtonClass = `${buttonBase} bg-ctp-green font-semibold text-ctp-base hover:bg-ctp-teal`;
 
 const DownloadButton = ({
   title,
@@ -157,7 +159,7 @@ function RouteComponent() {
               href={buildVueTorrentLink(vueTorrentUrl, data.magnet)}
               target="_blank"
               rel="noreferrer"
-              className={`${buttonClass} bg-ctp-green font-semibold text-ctp-base`}
+              className={primaryButtonClass}
             >
               <SquarePlus />
               Add to VueTorrent
