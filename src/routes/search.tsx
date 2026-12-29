@@ -1,9 +1,9 @@
 import { MediaLink } from "@/components/media-link";
-import { formatYears } from "@/data/imdb";
+import { searchTitles } from "@/data/search";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { createServerFn, useServerFn } from "@tanstack/react-start";
+import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 const KINDS = ["all", "movie", "show"] as const;
@@ -13,16 +13,6 @@ const KIND_LABELS: Record<Kind, string> = {
   movie: "Movies",
   show: "Shows",
 };
-
-const TYPE_INFO: Record<string, { kind: Exclude<Kind, "all">; label: string }> =
-  {
-    movie: { kind: "movie", label: "Movie" },
-    tvMovie: { kind: "movie", label: "TV movie" },
-    tvSpecial: { kind: "movie", label: "TV special" },
-    video: { kind: "movie", label: "Video" },
-    tvSeries: { kind: "show", label: "TV series" },
-    tvMiniSeries: { kind: "show", label: "Mini-series" },
-  };
 
 const searchRouteSearchSchema = z.object({
   query: z.string().catch(""),
@@ -34,56 +24,12 @@ export const Route = createFileRoute("/search")({
   validateSearch: searchRouteSearchSchema,
 });
 
-type SuggestionResponse = {
-  d?: {
-    id: string;
-    l: string;
-    i?: { imageUrl: string };
-    y?: number;
-    yr?: string;
-    qid?: string;
-    s?: string;
-  }[];
-};
-
-const resizeImage = (url?: string) =>
-  url?.replace(/\._V1_.*\.jpg$/, "._V1_QL75_UY375_.jpg");
-
-export const searchIMDB = createServerFn({ method: "GET" })
-  .validator(z.object({ query: z.string() }))
-  .handler(async ({ data }) => {
-    const query = data.query.trim().toLowerCase();
-    if (!query) return [];
-    try {
-      const response = await fetch(
-        `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(query)}.json?includeVideos=0`,
-      );
-      const json = (await response.json()) as SuggestionResponse;
-      return (json.d ?? []).flatMap((result) => {
-        const info = result.qid ? TYPE_INFO[result.qid] : undefined;
-        if (!info || !result.id.startsWith("tt")) return [];
-        const years = formatYears(result.yr, result.y);
-        return {
-          id: result.id.slice(2),
-          title: result.l,
-          subtitle: [years, result.s].filter(Boolean).join(" · "),
-          badge: info.label,
-          kind: info.kind,
-          image: resizeImage(result.i?.imageUrl),
-        };
-      });
-    } catch (e) {
-      console.error("ERROR: Could not fetch IMDb suggestions", e);
-      return [];
-    }
-  });
-
 function RouteComponent() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { query, kind = "all" } = Route.useSearch();
   const debouncedQuery = useDebounce(query.trim(), 250);
 
-  const getSearchResults = useServerFn(searchIMDB);
+  const getSearchResults = useServerFn(searchTitles);
   const { data, isSuccess, isFetching } = useQuery({
     enabled: !!debouncedQuery,
     queryKey: ["searchResults", debouncedQuery],

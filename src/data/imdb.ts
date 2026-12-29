@@ -17,7 +17,7 @@ export const isMovieType = (type?: string) =>
 export function formatYears(yearRange?: string, year?: number) {
   const value = yearRange ?? year?.toString();
   if (!value) return undefined;
-  const [start, end] = value.split("-");
+  const [start, end] = value.split(/[-–]/);
   return end === undefined || start === end ? start : `${start}–${end}`;
 }
 
