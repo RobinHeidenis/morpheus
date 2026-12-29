@@ -9,7 +9,7 @@ export type ImdbTitle = {
   type?: string;
 };
 
-const MOVIE_TYPES = new Set(["movie", "tvMovie", "video"]);
+const MOVIE_TYPES = new Set(["movie", "tvMovie", "tvSpecial", "video"]);
 
 export const isMovieType = (type?: string) =>
   type !== undefined && MOVIE_TYPES.has(type);

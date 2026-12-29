@@ -31,7 +31,17 @@ export const getMediaDetails = createServerFn()
 
     const seasonWrappers = $("[data-season]");
 
-    if (isMovieType(imdbData?.type)) {
+    const episodes = seasonWrappers.find(".episode");
+    const listedAsMovie =
+      seasonWrappers.length === 1 &&
+      episodes.length === 1 &&
+      episodes
+        .find(".episodeHeader .title")
+        .first()
+        .text()
+        .startsWith("NoPart");
+
+    if (isMovieType(imdbData?.type) || listedAsMovie) {
       return {
         type: "movie" as const,
         imdbData,

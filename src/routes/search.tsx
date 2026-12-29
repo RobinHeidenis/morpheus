@@ -18,6 +18,8 @@ const TYPE_INFO: Record<string, { kind: Exclude<Kind, "all">; label: string }> =
   {
     movie: { kind: "movie", label: "Movie" },
     tvMovie: { kind: "movie", label: "TV movie" },
+    tvSpecial: { kind: "movie", label: "TV special" },
+    video: { kind: "movie", label: "Video" },
     tvSeries: { kind: "show", label: "TV series" },
     tvMiniSeries: { kind: "show", label: "Mini-series" },
   };
