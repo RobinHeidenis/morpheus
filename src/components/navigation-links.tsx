@@ -15,15 +15,15 @@ export const NavigationLinks = () => {
   return (
     <>
       <li className={`border-b-2 ${active("/")} mx-1.5 sm:mx-6`}>
-        <Link to="/">Home</Link>
-      </li>
-      <li className={`border-b-2 ${active("/search")} mx-1.5 sm:mx-6`}>
-        <Link to="/search" search={{ query: "" }}>
+        <Link to="/" search={{ query: "" }}>
           Search
         </Link>
       </li>
       <li className={`border-b-2 ${active("/about")} mx-1.5 sm:mx-6`}>
         <Link to="/about">About</Link>
+      </li>
+      <li className={`border-b-2 ${active("/settings")} mx-1.5 sm:mx-6`}>
+        <Link to="/settings">Settings</Link>
       </li>
     </>
   );

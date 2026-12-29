@@ -32,9 +32,11 @@ function RouteComponent() {
           sucks).
         </p>
         <p>
-          For searching, this website and <code>watchsomuch.to</code> (at least
-          for autcompletion) use an undocumented(?) IMDB api, located at{" "}
-          <code>https://v2.sg.media-imdb.com/suggests/t/searchTerm.json</code>
+          For searching, this website uses IMDb&apos;s undocumented suggestion
+          API at{" "}
+          <code>https://v3.sg.media-imdb.com/suggestion/x/searchTerm.json</code>
+          , which returns at most 8 results. It adds more results from{" "}
+          <code>Cinemeta</code>, the public metadata service Stremio uses.
         </p>
         <p>
           I am unable to understand how searching works on the original{" "}

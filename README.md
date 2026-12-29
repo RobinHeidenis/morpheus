@@ -28,8 +28,8 @@
 
 ## About the project
 
-Morpheus is an alternative frontend for watchsomuch.to. You can see the top movies on the homepage, search for movies
-and shows, and see downloads for a specific movie or show.
+Morpheus is an alternative frontend for watchsomuch.to. You can search for movies and shows, filter and sort their
+downloads, and send a torrent straight to VueTorrent.
 
 This project is for educational purposes only. I do not condone piracy, and I encourage you to make sure you're not
 breaking any laws in your country.
@@ -41,7 +41,7 @@ usable for me. (I do know that it's still in beta, and I am excited to see where
 
 Now I've migrated the project to use TanStack Start. I also hadn't used TanStack Start before, so it
 was quite fun to figure out how to do things like server functions in Start.
-It's actually been quite easy to migrate to Start and the devEx is amazing. 
+It's actually been quite easy to migrate to Start and the devEx is amazing.
 Really well done framework.
 
 ## Why?
@@ -56,9 +56,10 @@ lets you access movies and shows, which are often a form of escapism.
 
 ## Features
 
-- [x] See top movies
 - [x] Search for movies and shows
 - [x] See downloads for a specific movie or show
+- [x] Filter downloads by quality, codec and HDR, and sort by size, seeds or age
+- [x] Add a torrent to VueTorrent in one click
 - [x] Lovely pastel UI
 - [ ] Bugs (hopefully)
 
@@ -82,4 +83,3 @@ The project uses the following technologies:
 #### Hosted On:
 
 [![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
-

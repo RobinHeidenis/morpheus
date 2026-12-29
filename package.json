@@ -2,50 +2,59 @@
   "name": "morpheus",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.26.1",
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "format": "biome format",
-    "lint": "biome lint",
-    "check": "biome check"
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "check": "oxlint && oxfmt --check"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.0.6",
-    "@tanstack/react-devtools": "^0.7.0",
-    "@tanstack/react-form": "^1.0.0",
-    "@tanstack/react-query": "^5.66.5",
-    "@tanstack/react-query-devtools": "^5.84.2",
-    "@tanstack/react-router": "^1.132.0",
-    "@tanstack/react-router-devtools": "^1.132.0",
-    "@tanstack/react-router-ssr-query": "^1.131.7",
-    "@tanstack/react-start": "^1.132.0",
-    "@tanstack/router-plugin": "^1.132.0",
-    "@tanstack/zod-adapter": "^1.141.6",
-    "cheerio": "^1.1.2",
-    "lucide-react": "^0.544.0",
-    "nitro": "latest",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwindcss": "^4.0.6",
-    "vite-tsconfig-paths": "^5.1.4",
-    "zod": "^4.1.11"
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-devtools": "^0.10.17",
+    "@tanstack/react-query": "^5.109.0",
+    "@tanstack/react-query-devtools": "^5.109.0",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-router-devtools": "^1.167.7",
+    "@tanstack/react-router-ssr-query": "^1.167.4",
+    "@tanstack/react-start": "^1.170.3",
+    "cheerio": "^1.2.0",
+    "lucide-react": "^1.96.0",
+    "nitro": "^3.0.26122300",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.4",
+    "@babel/core": "^8.1.9",
     "@catppuccin/tailwindcss": "^1.0.0",
-    "@tanstack/devtools-vite": "^0.3.11",
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "@vitejs/plugin-react": "^5.0.4",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@tanstack/devtools-vite": "^0.8.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "jsdom": "^27.0.0",
-    "typescript": "^5.7.2",
-    "vite": "^7.1.7",
-    "web-vitals": "^5.1.0"
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.31.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=26.15.1",
+    "pnpm": ">=12.31.0"
   }
 }
-
