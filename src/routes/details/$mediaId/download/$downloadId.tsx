@@ -1,15 +1,32 @@
 import { getDownloadDetails } from "@/data/download-details";
-import { createFileRoute } from "@tanstack/react-router";
-import { FC, useEffect, useState } from "react";
-import { Captions, Copy, Download, FileDown, Magnet } from "lucide-react";
+import {
+  buildVueTorrentLink,
+  isValidHttpUrl,
+  useVueTorrentUrl,
+} from "@/hooks/use-vuetorrent-url";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
+import {
+  Captions,
+  Copy,
+  Download,
+  FileDown,
+  Magnet,
+  SquarePlus,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import z from "zod";
 
-const titleToIconMap = {
+const titleToIconMap: Record<string, React.ReactNode> = {
   "Open Magnet link": <Magnet />,
   "Copy Magnet link": <Copy />,
   "Download Torrent": <FileDown />,
   "Direct Download": <Download />,
   Subtitles: <Captions />,
 };
+
+const buttonClass =
+  "flex w-full cursor-pointer flex-row items-center justify-center gap-3 rounded-3xl border border-ctp-green p-2 px-10 text-center text-ctp-text md:w-96";
 
 const DownloadButton = ({
   title,
@@ -21,21 +38,17 @@ const DownloadButton = ({
   copyable?: true;
 }) => {
   const [copied, setCopied] = useState(false);
-  const className =
-    "w-full rounded-3xl border border-ctp-green text-ctp-text p-2 px-10 text-center md:w-96 flex items-center justify-center flex-row gap-3 cursor-pointer";
 
   useEffect(() => {
-    if (copied) {
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
-    }
-  }, [copied, setCopied]);
+    if (!copied) return;
+    const timeout = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timeout);
+  }, [copied]);
 
   if (!copyable) {
     return (
-      <a href={href} className={className}>
-        {titleToIconMap[title as unknown as keyof typeof titleToIconMap]}
+      <a href={href} className={buttonClass}>
+        {titleToIconMap[title]}
         {title}
       </a>
     );
@@ -43,81 +56,154 @@ const DownloadButton = ({
 
   return (
     <button
-      className={className}
+      type="button"
+      className={buttonClass}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(href);
           setCopied(true);
         } catch (error) {
           console.error(error);
-          alert(
-            error && typeof error === "object" && "message" in error
-              ? error.message
-              : error,
-          );
+          alert(error instanceof Error ? error.message : String(error));
         }
       }}
     >
-      {titleToIconMap[title as unknown as keyof typeof titleToIconMap]}
+      {titleToIconMap[title]}
       {copied ? "Copied!" : title}
     </button>
   );
 };
 
+const describeEpisode = (season?: string, episode?: string) => {
+  if (!episode) return season;
+  if (/^complete$/i.test(episode)) return "Complete series";
+  if (/^S\d+$/i.test(episode)) return `${season ?? episode} · full season`;
+  return episode.replace(" - ", " · ");
+};
+
+const FACT_KEYS = ["Resolution", "Format", "Source", "Audio"];
+const DETAIL_KEYS = ["Upload Date", "Downloads", "Seeds", "Peers", "Hash"];
+
 export const Route = createFileRoute("/details/$mediaId/download/$downloadId")({
   component: RouteComponent,
+  validateSearch: zodValidator(
+    z.object({
+      season: z.string().optional(),
+      episode: z.string().optional(),
+    }),
+  ),
   loader: ({ params }) => getDownloadDetails({ data: params }),
 });
 
 function RouteComponent() {
   const data = Route.useLoaderData();
+  const { mediaId } = Route.useParams();
+  const { season, episode } = Route.useSearch();
+  const [vueTorrentUrl] = useVueTorrentUrl();
+
+  const size = data.info.Size?.replace(/\s*\(.*\)$/, "");
+  const facts = [
+    ...(size ? [["Size", size]] : []),
+    ...FACT_KEYS.filter((key) => data.info[key]).map((key) => [
+      key,
+      data.info[key],
+    ]),
+  ];
+  const details = DETAIL_KEYS.filter((key) => data.info[key]).map((key) => [
+    key,
+    data.info[key],
+  ]);
+  const subtitle = describeEpisode(season, episode);
+  const year = data.imdbData?.year;
+  const canAddToVueTorrent = data.magnet && isValidHttpUrl(vueTorrentUrl);
 
   return (
     <main className="mx-auto p-4 xl:w-1/2">
       <h1 className="text-center text-6xl text-ctp-peach">Download</h1>
-      <div
-        className={
-          "mt-5 flex flex-col items-center rounded-lg border border-ctp-peach pb-5"
-        }
-      >
-        <h2 className={"mt-5 text-xl"}>You&apos;re downloading:</h2>
-        <h3 className="text-md px-3 text-center leading-6">{data.name}</h3>
-        <h4 className="mt-5 text-lg font-normal leading-5">Download info</h4>
-        <div className="my-4 mt-4 flex flex-col items-center px-5 text-text">
-          <table
-            className={
-              "mx-5 w-full table-auto border-collapse break-all lg:max-w-4xl text-ctp-text"
-            }
+      <div className="mt-5 flex flex-col items-center rounded-lg border border-ctp-peach px-4 pb-6 text-center">
+        <p className="mt-5 text-xs uppercase tracking-widest text-ctp-subtext0">
+          You&apos;re downloading
+        </p>
+        <h2 className="mt-1 text-3xl text-ctp-peach">
+          <Link
+            to="/details/$mediaId"
+            params={{ mediaId }}
+            className="hover:underline"
           >
-            <thead className={"bg-ctp-surface0"}>
-              <tr>
-                <th className={"border border-ctp-surface1 p-2 text-start"}>
-                  Attribute
-                </th>
-                <th className={"border border-ctp-surface1 p-2 text-start"}>
-                  Value
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(data.info ?? {}).map(([key, value]) => (
-                <tr key={key}>
-                  <td className={"border border-ctp-surface1 p-2"}>{key}</td>
-                  <td className={"border border-ctp-surface1 p-2"}>{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className={"mt-10 flex flex-col gap-y-5"}>
-            {data.downloadLinks.map((link) => (
-              <DownloadButton
-                title={link.title}
-                href={link.href}
-                copyable={link.copyable}
-              />
+            {data.imdbData?.title ?? "Unknown title"}
+          </Link>
+          {year && (
+            <span className="ml-2 text-xl text-ctp-subtext0">({year})</span>
+          )}
+        </h2>
+        {subtitle && <p className="mt-1 text-ctp-mauve">{subtitle}</p>}
+        <p className="mt-4 break-all rounded-md bg-ctp-mantle px-3 py-1.5 font-mono text-xs text-ctp-subtext0">
+          {data.name}
+        </p>
+
+        {facts.length > 0 && (
+          <dl className="mt-5 grid w-full max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+            {facts.map(([key, value]) => (
+              <div key={key} className="rounded-md bg-ctp-mantle p-2">
+                <dt className="text-[10px] uppercase tracking-wide text-ctp-subtext0">
+                  {key}
+                </dt>
+                <dd className="text-ctp-text">{value}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
+        )}
+
+        <div className="mt-8 flex w-full flex-col items-center gap-y-4">
+          {canAddToVueTorrent && data.magnet && (
+            <a
+              href={buildVueTorrentLink(vueTorrentUrl, data.magnet)}
+              target="_blank"
+              rel="noreferrer"
+              className={`${buttonClass} bg-ctp-green font-semibold text-ctp-base`}
+            >
+              <SquarePlus />
+              Add to VueTorrent
+            </a>
+          )}
+          {data.downloadLinks.map((link) => (
+            <DownloadButton
+              key={link.title}
+              title={link.title}
+              href={link.href}
+              copyable={link.copyable}
+            />
+          ))}
+          {data.magnet && !canAddToVueTorrent && (
+            <p className="text-xs text-ctp-subtext0">
+              Add your VueTorrent URL in{" "}
+              <Link to="/settings" className="text-ctp-peach underline">
+                Settings
+              </Link>{" "}
+              to send torrents straight to VueTorrent.
+            </p>
+          )}
         </div>
+
+        {details.length > 0 && (
+          <details className="mt-8 w-full max-w-xl text-left text-sm text-ctp-text">
+            <summary className="cursor-pointer text-ctp-subtext0">
+              Torrent details
+            </summary>
+            <table className="mt-2 w-full table-auto border-collapse break-all">
+              <tbody>
+                {details.map(([key, value]) => (
+                  <tr key={key}>
+                    <td className="border border-ctp-surface1 p-2 text-ctp-subtext0">
+                      {key}
+                    </td>
+                    <td className="border border-ctp-surface1 p-2">{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        )}
       </div>
     </main>
   );

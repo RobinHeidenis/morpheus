@@ -1,66 +1,54 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as cheerio from "cheerio";
 import z from "zod";
+import { fetchImdbTitle } from "./imdb";
 
 const downloadDetailsSchema = z.object({
   mediaId: z.string(),
   downloadId: z.string(),
 });
 
+export type DownloadLink = { title: string; href: string; copyable?: true };
+
 export const getDownloadDetails = createServerFn()
   .inputValidator(downloadDetailsSchema)
   .handler(async ({ data: { mediaId, downloadId } }) => {
-    const response = await fetch(
-      `https://watchsomuch.to/Movies/ajTorrentDetails.aspx?movie=${mediaId}&key=${downloadId}`,
-    );
-    const responseText = await response.text();
-    const $ = cheerio.load(responseText);
-    const name = $(".title").first().text();
-    const infoRows = $(".InfoRow");
+    const [imdbData, response] = await Promise.all([
+      fetchImdbTitle(mediaId),
+      fetch(
+        `https://watchsomuch.to/Movies/ajTorrentDetails.aspx?movie=${mediaId}&key=${downloadId}`,
+      ),
+    ]);
+    const $ = cheerio.load(await response.text());
+
+    const name = $(".title").first().text().trim();
+
     const info: Record<string, string> = {};
-    for (let i = 0; i < 8; i++) {
-      const row = infoRows.eq(i);
-      const key = row.children().first().text().slice(0, -1).trim();
-      info[key] = row.children().last().text().trim();
+    for (const row of $(".InfoRow").toArray()) {
+      const key = $(row).children().first().text().trim().replace(/:$/, "");
+      const value = $(row).children().last().text().trim();
+      if (key && value) info[key] = value;
     }
-    const dropdownMenu = $("#DownloadMenu");
-    const downloadLinks = Array.from(dropdownMenu.find("a"))
-      .flatMap((link) => {
-        const title = $(link).text();
-        if (title.trim() === "Download Torrent") {
-          return {
-            title: title.trim(),
-            href: `https://watchsomuch.to${$(link).attr("href")}`,
-          };
-        }
 
-        if (title.trim() === "Download Magnet") {
-          return [
-            {
-              title: "Open Magnet link",
-              href: $(link).attr("href"),
-            },
-            {
-              title: "Copy Magnet link",
-              href: $(link).attr("href"),
-              copyable: true,
-            },
-          ];
-        }
+    let magnet: string | undefined;
+    const downloadLinks: DownloadLink[] = [];
+    for (const link of $("#DownloadMenu a").toArray()) {
+      const title = $(link).text().trim();
+      const href = $(link).attr("href");
+      if (!href || title === "Direct Download") continue;
 
-        if (title.trim() === "Direct Download") {
-          return undefined;
-        }
+      if (title === "Download Torrent") {
+        downloadLinks.push({ title, href: `https://watchsomuch.to${href}` });
+      } else if (title === "Download Magnet") {
+        magnet = href;
+        downloadLinks.push(
+          { title: "Open Magnet link", href },
+          { title: "Copy Magnet link", href, copyable: true },
+        );
+      } else {
+        downloadLinks.push({ title, href });
+      }
+    }
 
-        return {
-          title: title.trim(),
-          href: $(link).attr("href"),
-        };
-      })
-      .filter(Boolean) as { title: string; href: string; copyable?: true }[];
-    return {
-      name,
-      info,
-      downloadLinks,
-    };
+    return { name, imdbData, info, magnet, downloadLinks };
   });

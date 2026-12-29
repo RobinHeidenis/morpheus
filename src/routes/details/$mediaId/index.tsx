@@ -1,6 +1,11 @@
 import { Season } from "@/components/season";
+import {
+  TorrentFilterBar,
+  useTorrentFilters,
+} from "@/components/torrent-filters";
+import { TorrentList } from "@/components/torrent-list";
 import { getMediaDetails } from "@/data/media-details";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/details/$mediaId/")({
   component: RouteComponent,
@@ -9,46 +14,39 @@ export const Route = createFileRoute("/details/$mediaId/")({
 
 function RouteComponent() {
   const details = Route.useLoaderData();
-  const params = Route.useParams();
+  const { mediaId } = Route.useParams();
+  const [filters, setFilters] = useTorrentFilters();
+  const title = details.imdbData?.title ?? "Details";
+  const years = details.imdbData?.yearRange;
 
   return (
-    <main className="mx-auto p-4 text-ctp-peach lg:w-3/4 xl:w-1/2">
-      <h1 className="text-center text-6xl text-ctp-peach">
-        {details.imdbData.title ?? "Details"} (
-        {details?.imdbData.year ?? "Year unknown"})
+    <main className="mx-auto p-4 text-ctp-peach lg:w-3/4 xl:w-2/3">
+      <h1 className="text-center text-5xl text-ctp-peach md:text-6xl">
+        {title}
+        {years && (
+          <span className="ml-3 text-2xl text-ctp-subtext0 md:text-3xl">
+            ({years})
+          </span>
+        )}
       </h1>
-      <p className="mb-8 mt-4 text-center text-2xl">
-        Downloads for {details?.imdbData?.title}
-      </p>
+      <p className="mb-8 mt-4 text-center text-2xl">Downloads for {title}</p>
+      <TorrentFilterBar filters={filters} onChange={setFilters} />
       {details.type === "movie" ? (
-        <div
-          className={
-            "mt-3 flex w-full flex-col items-start rounded-lg border border-ctp-mauve p-3"
-          }
-        >
-          {details.downloads.map((download) => (
-            <Link
-              to="/details/$mediaId/download/$downloadId"
-              params={{
-                mediaId: params.mediaId,
-                downloadId: download.id,
-              }}
-              className={
-                "m-1 flex flex-row gap-x-3 text-sm leading-relaxed underline decoration-ctp-green underline-offset-[6px] md:text-base md:text-ctp-peach"
-              }
-              key={download.id}
-            >
-              {download.title} ({download.size})
-            </Link>
-          ))}
+        <div className="flex w-full flex-col items-start rounded-lg border border-ctp-mauve p-3">
+          <TorrentList
+            torrents={details.downloads}
+            filters={filters}
+            mediaId={mediaId}
+          />
         </div>
       ) : (
-        <div className={"flex flex-col gap-y-5 justify-self-start"}>
+        <div className="flex flex-col gap-y-5">
           {details.seasons.map((season) => (
             <Season
               season={season}
+              filters={filters}
               key={season.title}
-              titleId={params.mediaId}
+              titleId={mediaId}
             />
           ))}
         </div>

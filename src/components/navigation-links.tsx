@@ -25,6 +25,9 @@ export const NavigationLinks = () => {
       <li className={`border-b-2 ${active("/about")} mx-1.5 sm:mx-6`}>
         <Link to="/about">About</Link>
       </li>
+      <li className={`border-b-2 ${active("/settings")} mx-1.5 sm:mx-6`}>
+        <Link to="/settings">Settings</Link>
+      </li>
     </>
   );
 };

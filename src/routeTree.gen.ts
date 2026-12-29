@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DetailsMediaIdIndexRouteImport } from './routes/details/$mediaId/index'
 import { Route as DetailsMediaIdDownloadDownloadIdRouteImport } from './routes/details/$mediaId/download/$downloadId'
 
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/details/$mediaId': typeof DetailsMediaIdIndexRoute
   '/details/$mediaId/download/$downloadId': typeof DetailsMediaIdDownloadDownloadIdRoute
 }
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/details/$mediaId': typeof DetailsMediaIdIndexRoute
   '/details/$mediaId/download/$downloadId': typeof DetailsMediaIdDownloadDownloadIdRoute
 }
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/details/$mediaId/': typeof DetailsMediaIdIndexRoute
   '/details/$mediaId/download/$downloadId': typeof DetailsMediaIdDownloadDownloadIdRoute
 }
@@ -70,6 +79,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/search'
+    | '/settings'
     | '/details/$mediaId'
     | '/details/$mediaId/download/$downloadId'
   fileRoutesByTo: FileRoutesByTo
@@ -77,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/search'
+    | '/settings'
     | '/details/$mediaId'
     | '/details/$mediaId/download/$downloadId'
   id:
@@ -84,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/search'
+    | '/settings'
     | '/details/$mediaId/'
     | '/details/$mediaId/download/$downloadId'
   fileRoutesById: FileRoutesById
@@ -92,12 +104,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   SearchRoute: typeof SearchRoute
+  SettingsRoute: typeof SettingsRoute
   DetailsMediaIdIndexRoute: typeof DetailsMediaIdIndexRoute
   DetailsMediaIdDownloadDownloadIdRoute: typeof DetailsMediaIdDownloadDownloadIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -140,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRoute,
   DetailsMediaIdIndexRoute: DetailsMediaIdIndexRoute,
   DetailsMediaIdDownloadDownloadIdRoute: DetailsMediaIdDownloadDownloadIdRoute,
 }
