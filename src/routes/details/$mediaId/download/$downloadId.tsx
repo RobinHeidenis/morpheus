@@ -83,7 +83,7 @@ const describeEpisode = (season?: string, episode?: string) => {
 };
 
 const FACT_KEYS = ["Resolution", "Format", "Source", "Audio"];
-const DETAIL_KEYS = ["Upload Date", "Downloads", "Seeds", "Peers", "Hash"];
+const DETAIL_KEYS = ["Upload Date", "Downloads", "Hash"];
 
 export const Route = createFileRoute("/details/$mediaId/download/$downloadId")({
   component: RouteComponent,
@@ -107,6 +107,8 @@ function RouteComponent() {
       key,
       data.info[key],
     ]),
+    ["Seeds", data.seedCount ? String(data.seedCount.seeds) : "Unknown"],
+    ["Leechers", data.seedCount ? String(data.seedCount.leechers) : "Unknown"],
   ];
   const details = DETAIL_KEYS.filter((key) => data.info[key]).map((key) => [
     key,
