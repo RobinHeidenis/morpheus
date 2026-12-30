@@ -100,6 +100,7 @@ function RouteComponent() {
                 title={item.title}
                 subtitle={item.subtitle}
                 badge={item.badge}
+                kind={item.kind}
                 image={item.image}
                 link={`/details/${item.id}`}
                 key={item.id}
