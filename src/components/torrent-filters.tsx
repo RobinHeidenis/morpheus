@@ -132,14 +132,12 @@ export const TorrentFilterBar = ({
         </Chip>
       ))}
     </Group>
-    {options.hasDead && (
-      <Chip
-        color="green"
-        active={filters.hideDead}
-        onClick={() => onChange({ ...filters, hideDead: !filters.hideDead })}
-      >
-        Hide 0 seeds
-      </Chip>
-    )}
+    <Chip
+      color="green"
+      active={filters.hideDead}
+      onClick={() => onChange({ ...filters, hideDead: !filters.hideDead })}
+    >
+      Hide 0 seeds
+    </Chip>
   </div>
 );

@@ -39,7 +39,8 @@ export type Torrent = {
   sizeBytes: number;
   age: string;
   ageHours: number;
-  seeds: number;
+  seeds: number | null;
+  leechers: number | null;
   quality: Quality | null;
   codec: Codec | null;
   hdr: boolean;
@@ -125,10 +126,6 @@ export function parseTorrent($: CheerioAPI, node: TorrentNode): Torrent | null {
   sizeElement.children().remove();
   const size = sizeElement.text().trim() || "Unknown";
   const age = element.find(".date").first().text().trim();
-  const seeds = Number.parseInt(
-    element.find(".seed").first().text().trim(),
-    10,
-  );
 
   return {
     id,
@@ -137,7 +134,8 @@ export function parseTorrent($: CheerioAPI, node: TorrentNode): Torrent | null {
     sizeBytes: parseSize(size),
     age,
     ageHours: parseAge(age),
-    seeds: Number.isNaN(seeds) ? 0 : seeds,
+    seeds: null,
+    leechers: null,
     quality,
     codec,
     hdr,
@@ -154,7 +152,7 @@ const matchesRange: Record<Range, (t: Torrent) => boolean> = {
 const comparators: Record<SortKey, (a: Torrent, b: Torrent) => number> = {
   "size-desc": (a, b) => b.sizeBytes - a.sizeBytes,
   "size-asc": (a, b) => a.sizeBytes - b.sizeBytes,
-  seeds: (a, b) => b.seeds - a.seeds,
+  seeds: (a, b) => (b.seeds ?? -1) - (a.seeds ?? -1),
   newest: (a, b) => a.ageHours - b.ageHours,
 };
 
@@ -171,7 +169,7 @@ export function applyTorrentFilters(
           (t.codec !== null && filters.codecs.includes(t.codec))) &&
         (filters.ranges.length === 0 ||
           filters.ranges.some((range) => matchesRange[range](t))) &&
-        (!filters.hideDead || t.seeds > 0),
+        (!filters.hideDead || t.seeds !== 0),
     )
     .toSorted(comparators[filters.sort]);
 }
@@ -180,7 +178,6 @@ export type FilterOptions = {
   qualities: Quality[];
   codecs: Codec[];
   ranges: Range[];
-  hasDead: boolean;
 };
 
 export function getFilterOptions(torrents: Torrent[]): FilterOptions {
@@ -188,7 +185,6 @@ export function getFilterOptions(torrents: Torrent[]): FilterOptions {
     qualities: QUALITIES.filter((q) => torrents.some((t) => t.quality === q)),
     codecs: CODECS.filter((c) => torrents.some((t) => t.codec === c)),
     ranges: RANGES.filter((r) => torrents.some(matchesRange[r])),
-    hasDead: torrents.some((t) => t.seeds === 0),
   };
 }
 
@@ -201,6 +197,17 @@ export function narrowFilters(
     qualities: filters.qualities.filter((q) => options.qualities.includes(q)),
     codecs: filters.codecs.filter((c) => options.codecs.includes(c)),
     ranges: filters.ranges.filter((r) => options.ranges.includes(r)),
-    hideDead: filters.hideDead && options.hasDead,
   };
+}
+
+export function withSeedCounts(
+  torrents: Torrent[],
+  counts: Record<string, { seeds: number; leechers: number } | null> = {},
+): Torrent[] {
+  return torrents.map((torrent) => {
+    const count = counts[torrent.id];
+    return count
+      ? { ...torrent, seeds: count.seeds, leechers: count.leechers }
+      : torrent;
+  });
 }

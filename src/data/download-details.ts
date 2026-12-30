@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as cheerio from "cheerio";
 import { z } from "zod";
 import { fetchImdbTitle } from "./imdb";
+import { extractInfoHash, fetchSeedCountsForHashes } from "./seeds";
 
 const downloadDetailsSchema = z.object({
   mediaId: z.string(),
@@ -50,5 +51,10 @@ export const getDownloadDetails = createServerFn()
       }
     }
 
-    return { name, imdbData, info, magnet, downloadLinks };
+    const hash = extractInfoHash(magnet);
+    const seedCount = hash
+      ? ((await fetchSeedCountsForHashes([hash])).get(hash) ?? null)
+      : null;
+
+    return { name, imdbData, info, magnet, seedCount, downloadLinks };
   });

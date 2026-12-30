@@ -5,6 +5,7 @@ import {
   type Torrent,
   type TorrentFilters,
 } from "@/lib/torrents";
+import { useSeedCounts } from "@/hooks/use-seed-counts";
 import { Link } from "@tanstack/react-router";
 
 const qualityClass: Record<Quality, string> = {
@@ -27,7 +28,8 @@ export const TorrentList = ({
   season?: string;
   episode?: string;
 }) => {
-  const visible = applyTorrentFilters(torrents, filters);
+  const { torrents: withSeeds, isLoading } = useSeedCounts(mediaId, torrents);
+  const visible = applyTorrentFilters(withSeeds, filters);
   const hidden = torrents.length - visible.length;
 
   return (
@@ -64,10 +66,18 @@ export const TorrentList = ({
               </span>
             )}
             <span
-              className="w-12 text-right text-xs text-ctp-green tabular-nums"
-              title={`${torrent.seeds} seeds · ${torrent.age}`}
+              className={`w-12 text-right text-xs tabular-nums ${
+                torrent.seeds === 0 ? "text-ctp-red" : "text-ctp-green"
+              }`}
+              title={
+                torrent.seeds === null
+                  ? isLoading
+                    ? "Checking trackers…"
+                    : "Not found on the trackers"
+                  : `${torrent.seeds} seeds · ${torrent.leechers} leechers · uploaded ${torrent.age} ago`
+              }
             >
-              ▲ {torrent.seeds}
+              ▲ {torrent.seeds ?? (isLoading ? "…" : "?")}
             </span>
             <span className="w-16 text-right text-ctp-text tabular-nums">
               {torrent.size}
